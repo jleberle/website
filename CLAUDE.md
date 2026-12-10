@@ -9,13 +9,10 @@ for what those documents don't say, plus a router to the one that does.
 
 | Question | Read |
 |---|---|
-| Content model, draft→publish flow, shortcodes | `docs/workflow.md` |
-| Images, responsive output, figures/carousels | `docs/images.md` |
+| Content model, draft→publish, images, front matter, shortcodes | `docs/workflow.md` |
 | Source/reading ledger schema, RSS syndication | `docs/reading.md` |
-| Front-matter schema and tag vocabulary | `docs/workflow.md` (Sources, Tags and Eras) |
 | The public writing log and how words are counted | `docs/writing-log.md` |
-| Remotes, CI, deployment, check severity | `docs/operations.md` |
-| Hugo upgrades, CSP, palette, upkeep | `docs/maintenance.md` |
+| Deploy, preflight checks, CI, Hugo upgrades, CSP | `docs/operations.md` |
 
 ## Publishing is `scripts/ship.sh`, not `git commit`
 
@@ -29,9 +26,13 @@ catch it.
 asks first: unrelated in-progress work will otherwise ride along. `--yes`
 skips that prompt; only use it when you have just checked `git status`.
 
-Check severity is a two-tier system (`✗` blocking vs `⚠` advisory) and the
-distinction is deliberate — `docs/operations.md` explains where the line is
-drawn. Note that **CI fails on advisories** even though local ship does not.
+Preflight is deliberately short: only checks for damage a follow-up commit
+can't undo, and every failure blocks. Don't grow it back into a lint suite —
+`docs/operations.md` lists what's there and why.
+
+Images go in through `scripts/add-images.sh` only (strip metadata → AVIF);
+Hugo makes every size and the social-preview JPEG at build. Don't commit
+pre-sized variants or JPEG companions.
 
 ## Drafts live outside this repo
 
@@ -79,8 +80,7 @@ comment there.
 
 - **Inline `<script>` and `<style>` are blocked by the CSP.** There are no
   hashes or nonces; JS goes in `assets/js/`, CSS in `assets/css/`. Locally the
-  page just silently lacks the feature. `npm run test:axe` (CI) serves the
-  real `_headers` and fails on the violation.
+  page just silently lacks the feature. Preflight greps `public/` for it.
 - **`scripts/writing-log.py`'s counting key must never change.** Changing it
   orphans every recorded observation; the file says so at the definition.
   Relatedly, `log-writing.sh` resets `--mixed`, never `--hard` — a `--hard`
@@ -92,9 +92,7 @@ comment there.
 
 ```bash
 scripts/doctor.sh        # is this CHECKOUT configured correctly (not: are tools installed)
-scripts/preflight.sh     # the local gate, no commit
-scripts/preflight.sh --full   # everything CI will say
-npm run test:axe         # accessibility pass over public/
+scripts/preflight.sh     # the gate, no commit (CI runs the same)
 ```
 
 Tool *installation* is `~/git/dotfiles`' job (`dots brew-check`) — `doctor.sh`

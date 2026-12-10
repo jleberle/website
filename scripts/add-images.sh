@@ -1,105 +1,71 @@
 #!/usr/bin/env bash
-# Add images to a post bundle with the site's two conversion paths baked in:
+# Put images into a post bundle as clean AVIF. This is the only image step:
+# Hugo makes every responsive size, and the JPEG for social previews, at build.
 #
-#   cover  → cover.avif (display/schema) + optimized cover.jpg (og:image
-#            fallback for social crawlers), via to-avif.sh
-#   body   → .avif only (no jpeg fallback needed), original removed
+#   scripts/add-images.sh <bundle> --cover photo.jpg     # -> cover.avif
+#   scripts/add-images.sh <bundle> img1.jpg shot.png     # -> img1.avif, shot.avif
 #
-# Prints paste-ready front-matter / figure-shortcode snippets afterwards.
-# Body figure snippets have alt="" — fill them in, or the build will warn.
+# Each file is auto-oriented, capped at 2400px on its long edge, stripped of
+# all metadata (GPS included) and encoded as AVIF. Stripping happens HERE,
+# before commit, because a public repo leaks a photo's GPS on push — long
+# before Hugo ever re-encodes it. The second -strip is deliberate: the AVIF
+# encoder writes some EXIF back in after the first one.
 #
-# Usage:
-#   scripts/add-images.sh <post-dir> --cover photo.jpg
-#   scripts/add-images.sh <post-dir> img1.jpg img2.png ...
-#   scripts/add-images.sh <post-dir> -q 60 img.jpg     # custom avif quality
+# Prints a paste-ready front-matter block or figure shortcode per image.
 
 set -euo pipefail
 
-REPO_ROOT="$(git rev-parse --show-toplevel)"
-TO_AVIF="$REPO_ROOT/scripts/to-avif.sh"
+MAX_EDGE=2400
+QUALITY=50
 
-usage() {
-  echo "Usage: $(basename "$0") <post-dir> [--cover] [-q QUALITY] <image> [...]" >&2
-  exit 1
-}
+usage() { echo "Usage: $(basename "$0") <bundle> [--cover] <image> [...]" >&2; exit 1; }
 
-[[ $# -lt 2 ]] && usage
-POST_DIR="$1"; shift
-
+[[ $# -ge 2 ]] || usage
+BUNDLE="$1"; shift
 COVER=false
-QUALITY_ARGS=()
-IMAGES=()
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --cover) COVER=true; shift ;;
-    -q|--quality) QUALITY_ARGS+=(-q "$2"); shift 2 ;;
-    -*) echo "Unknown option: $1" >&2; exit 1 ;;
-    *) IMAGES+=("$1"); shift ;;
-  esac
-done
+[[ "$1" == "--cover" ]] && { COVER=true; shift; }
+[[ $# -ge 1 ]] || usage
+[[ -f "$BUNDLE/index.md" || -f "$BUNDLE/_index.md" ]] || { echo "Not a page bundle: $BUNDLE" >&2; exit 1; }
+$COVER && [[ $# -ne 1 ]] && { echo "--cover takes exactly one image" >&2; exit 1; }
 
-[[ ${#IMAGES[@]} -eq 0 ]] && usage
-[[ -f "$POST_DIR/index.md" ]] || { echo "Not a post bundle (no index.md): $POST_DIR" >&2; exit 1; }
-$COVER && [[ ${#IMAGES[@]} -gt 1 ]] && { echo "--cover takes exactly one image" >&2; exit 1; }
-
-slugify_stem() {
-  local name; name=$(basename "$1")
-  local stem="${name%.*}"
-  printf '%s' "$stem" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//'
-}
-
-lower_ext() {
-  local ext="${1##*.}"
-  ext=$(printf '%s' "$ext" | tr '[:upper:]' '[:lower:]')
-  [[ "$ext" == "jpeg" ]] && ext="jpg"
-  printf '%s' "$ext"
-}
-
-if $COVER; then
-  src="${IMAGES[0]}"
-  ext=$(lower_ext "$src")
-  dest="$POST_DIR/cover.$ext"
-  [[ -e "$POST_DIR/cover.avif" ]] && { echo "cover.avif already exists in $POST_DIR" >&2; exit 1; }
-  cp "$src" "$dest"
-  if [[ "$ext" == "jpg" ]]; then
-    # jpg source: to-avif keeps it as the og fallback (re-encoded if smaller)
-    "$TO_AVIF" "${QUALITY_ARGS[@]+"${QUALITY_ARGS[@]}"}" "$dest"
+for src in "$@"; do
+  [[ -f "$src" ]] || { echo "No such file: $src" >&2; exit 1; }
+  if $COVER; then
+    stem="cover"
   else
-    # other formats: produce cover.avif + cover.jpg, drop the original
-    "$TO_AVIF" --replace "${QUALITY_ARGS[@]+"${QUALITY_ARGS[@]}"}" "$dest"
+    stem=$(basename "${src%.*}" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
   fi
-  cat <<EOF
+  dest="$BUNDLE/$stem.avif"
+  [[ -e "$dest" ]] && { echo "Already exists: $dest" >&2; exit 1; }
 
-Add to front matter (write the alt — it describes the image for screen readers):
+  case "$(tr '[:upper:]' '[:lower:]' <<<"${src##*.}")" in
+    avif)
+      # Already AVIF: copy and strip, don't re-encode a lossy file.
+      cp "$src" "$dest" ;;
+    jpg|jpeg|png|webp|heic|tif|tiff)
+      alpha=()
+      [[ "$(magick "$src" -format '%[opaque]' info: 2>/dev/null)" == "True" ]] && alpha=(-alpha off)
+      magick "$src" -auto-orient -resize "${MAX_EDGE}x${MAX_EDGE}>" -strip "${alpha[@]}" \
+        -quality "$QUALITY" -define heic:speed=2 "$dest" ;;
+    *) echo "Unsupported image type: $src" >&2; exit 1 ;;
+  esac
+  magick "$dest" -strip "$dest"
+  echo "  $src -> $dest ($(du -k "$dest" | cut -f1)K)" >&2
+
+  if $COVER; then
+    cat <<EOF
+
+Front matter (write the alt — it describes the image for screen readers):
 
 cover:
   image: "cover.avif"
   alt: ""
+  caption: ""
   hiddenInList: true
   hiddenInSingle: false
-  caption: ""
-  relative: true # To use relative path for cover image, used in hugo Page-bundles
+  relative: true
 EOF
-else
-  SNIPPETS=()
-  for src in "${IMAGES[@]}"; do
-    ext=$(lower_ext "$src")
-    stem=$(slugify_stem "$src")
-    if [[ "$ext" == "avif" ]]; then
-      cp "$src" "$POST_DIR/$stem.avif"
-      echo "  copied (already avif): $stem.avif"
-    else
-      dest="$POST_DIR/$stem.$ext"
-      cp "$src" "$dest"
-      # body images need no jpeg fallback; original removed after conversion
-      "$TO_AVIF" --no-jpeg --replace "${QUALITY_ARGS[@]+"${QUALITY_ARGS[@]}"}" "$dest"
-    fi
-    SNIPPETS+=("{{< figure src=\"$stem.avif\" alt=\"\" align=center >}}")
-  done
-  cat <<EOF
-
-Paste where needed (fill in alt text, or add a caption — empty figures warn at build):
-
-EOF
-  printf '%s\n' "${SNIPPETS[@]}"
-fi
+  else
+    echo "{{< figure src=\"$stem.avif\" alt=\"\" align=center >}}"
+  fi
+done

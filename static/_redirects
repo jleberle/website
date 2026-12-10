@@ -35,6 +35,9 @@
 /search/                                                                    /archives/                                                                          301
 /contact/ /about/#contact 301
 
+# The JSON Feed was retired; send its subscribers to the RSS feed.
+/feed.json /index.xml 301
+
 # Period terms moved out of `tags` into their own `eras` taxonomy. These six
 # term pages were published under /tags/ before the split.
 /tags/1930s/                                                                /eras/1930s/                                                                       301

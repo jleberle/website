@@ -13,7 +13,6 @@ Allow: /
 Content-Signal: search=yes, ai-input=no, ai-train=no
 
 Sitemap: {{ "sitemap.xml" | absURL }}
-License: {{ "license.xml" | absURL }}
 
 # ----------------------------------------------------------------------
 # AI crawlers: blocked. Two distinct categories, both blocked here per

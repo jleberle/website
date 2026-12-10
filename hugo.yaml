@@ -59,18 +59,10 @@ caches:
   images:
     dir: :cacheDir/images
 
-# Publish page-bundle resources only when a template invokes them
-# (.Permalink/.RelPermalink). This prevents Hugo from copying unreferenced
-# full-size image originals into public/. Templates that reference bundle files
-# must resolve them as resources rather than constructing string paths.
-#
 # The /series/ taxonomy's own listing pages are suppressed via
 # content/series/_index.md (render: never, cascaded to its term pages) —
 # nothing on the site links to them; series_nav.html only uses
 # .GetTerms "series" to find sibling posts, never the term page itself.
-cascade:
-  - build:
-      publishResources: false
 
 # ------------------------------------------------------------
 # Content model
@@ -96,7 +88,7 @@ cascade:
 # concerns (1970s, 19th Century). They were one flat list until they were split,
 # on the theory that "1970s" and "American Indian Movement" answer different
 # questions and a subject hub built from a period term is just a date filter.
-# scripts/checks/taxonomy-facet-lint.py keeps period values out of `tags`.
+# Keep period values out of `tags` (see docs/workflow.md).
 taxonomies:
   tag: tags
   era: eras
@@ -150,37 +142,21 @@ menu:
 # Output formats
 # ------------------------------------------------------------
 mediaTypes:
-  application/feed+json:
-    suffixes:
-      - json
   application/manifest+json:
     suffixes:
       - webmanifest
-  text/markdown:
-    suffixes:
-      - md
 
 outputFormats:
-  jsonfeed:
-    mediaType: application/feed+json
-    baseName: feed
-    isPlainText: true
-    notAlternative: false
   manifest:
     mediaType: application/manifest+json
     baseName: site # /site.webmanifest
     isPlainText: true
     notAlternative: true # linked explicitly in head, not treated as feed alternate
-  markdown:
-    mediaType: text/markdown
-    isPlainText: true
-    notAlternative: false # advertised as <link rel="alternate"> via head.html's AlternativeOutputFormats loop
 
 outputs:
   home:
     - HTML
     - RSS
-    - jsonfeed
     - manifest
   section:
     - HTML
@@ -190,7 +166,6 @@ outputs:
     - HTML
   page:
     - HTML
-    - markdown
 
 # ------------------------------------------------------------
 # Markdown and syntax highlighting
@@ -219,9 +194,8 @@ markup:
         block: true
 
 # ------------------------------------------------------------
-# Image processing (applies only to Hugo-resized output — the responsive
-# srcset candidates and the profile/schema resizes; source files served
-# as-is, e.g. the cover.jpg OG companions, are unaffected).
+# Image processing (applies to Hugo-resized output: the responsive srcset
+# candidates, the social-preview JPEG, the profile/schema resizes).
 #
 # Set explicitly for reproducibility (so a Hugo upgrade can't shift it
 # silently). 50 is a deliberate choice for AVIF: measured across all resized

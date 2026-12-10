@@ -16,12 +16,6 @@ replace it with an alphabetical glob.
 Put a rule in the narrowest component that owns it. Keep component-specific
 responsive rules beside the component; use `90-responsive.css` only for rules
 shared across multiple components. Avoid repeating an exact selector in the same
-file—stylelint treats that as a conflict. Repeated selectors across files should
+file. Repeated selectors across files should
 be limited to deliberate responsive or print overrides.
 
-Before publishing CSS changes, run:
-
-```sh
-npx stylelint 'assets/css/**/*.css'
-scripts/preflight.sh --strict --full
-```

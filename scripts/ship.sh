@@ -7,7 +7,6 @@
 #
 # Usage:
 #   scripts/ship.sh "Commit message"
-#   scripts/ship.sh --full "Commit message"   # run preflight --full first
 #   scripts/ship.sh --yes "Commit message"    # skip the file-list confirmation
 #   scripts/ship.sh                           # prompts for a commit message
 #
@@ -21,19 +20,16 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $(basename "$0") [--full] [--yes] [\"Commit message\"]" >&2
+  echo "Usage: $(basename "$0") [--yes] [\"Commit message\"]" >&2
   echo "Runs scripts/preflight.sh, then git add -A, commit, and push." >&2
-  echo "  --full  Run the slower preflight --full gate first." >&2
   echo "  --yes   Skip the file-list confirmation prompt." >&2
   exit 1
 }
 
-FULL=false
 YES=false
 ARGS=()
 for arg in "$@"; do
   case "$arg" in
-    --full) FULL=true ;;
     --yes) YES=true ;;
     --help|-h) usage ;;
     -*) echo "Unknown option: $arg" >&2; usage ;;
@@ -69,11 +65,8 @@ if [[ -z "$MESSAGE" ]]; then
   [[ -n "$MESSAGE" ]] || { echo "A commit message is required." >&2; exit 1; }
 fi
 
-PREFLIGHT_ARGS=()
-$FULL && PREFLIGHT_ARGS+=(--full)
-
 echo "Running preflight..." >&2
-if ! WEBSITE_SHIP_RUNNING=1 scripts/preflight.sh "${PREFLIGHT_ARGS[@]}"; then
+if ! WEBSITE_SHIP_RUNNING=1 scripts/preflight.sh; then
   echo >&2
   echo "Preflight failed; nothing committed or pushed. Fix the issues above and re-run." >&2
   exit 1

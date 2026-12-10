@@ -13,7 +13,7 @@
 
        Deliberately lean markup: no collapsed panels, no catalogue links, no
        notes. Repeating each source page inline is exactly what put /reading/ on
-       course to fail the page-size lint, and a row here is ~0.2 KiB against
+       course to grow too large, and a row here is ~0.2 KiB against
        that page's 1.68 KiB. See the ceiling documented in docs/reading.md. */ -}}
 {{- $sources := sort (site.GetPage "/sources").Pages ".Name" -}}
 {{- $ledger := where $sources "Params.status" "!=" nil -}}

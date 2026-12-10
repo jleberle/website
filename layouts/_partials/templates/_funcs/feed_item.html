@@ -5,8 +5,8 @@
            no page base to resolve against), led by the frontmatter cover
            image unless the body already embeds it.
          - cover: the resolved cover permalink, or "" if none.
-         - markdown: the same item as Markdown (RSS source:markdown / JSON
-           Feed content_text) with the same URL absolutization and
+         - markdown: the same item as Markdown (RSS source:markdown)
+           with the same URL absolutization and
            cover/citation/footer treatment as content, or "" when the page
            uses a shortcode — .RawContent is pre-expansion, so a shortcode
            would otherwise leak into the feed as literal shortcode syntax
@@ -92,12 +92,8 @@
     {{- $m = printf "%s%s" $mdCitation $m -}}
   {{- end -}}
   {{- $m = printf "%s%s" $mdCoverImg $m -}}
-  {{- /* Link text is the page title, not the URL — publishing this feed's
-         URL as both the visible text and the href of the same Markdown
-         link produces "](https://…)(https://…" back to back, with no
-         character between them that scripts/checks/published-reference-lint.py's
-         URL matcher treats as a boundary, so it misreads the pair as one
-         malformed reference. */ -}}
+  {{- /* Link text is the page title, not the URL: a URL as both text and
+         href reads as one malformed reference to link scanners. */ -}}
   {{- $md = printf "%s\n\n[Reply by email](%s) · © %d %s. Licensed under %s.\n\nOriginally published at [%s](%s)." $m $mailto $page.Date.Year site.Params.author site.Copyright $page.Title $page.Permalink -}}
 {{- end -}}
 

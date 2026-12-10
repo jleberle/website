@@ -8,15 +8,13 @@
        it broke on 4 of 45 books here (~9%) — not because the ISBNs were wrong
        but because Open Library had not catalogued those printings, which is
        their business and not something this site can fix or predict. Those
-       404s were real for readers and tripped the scheduled lychee run.
+       404s were real for readers.
 
        A search URL cannot 404: the service always has a results page, even an
        empty one. Measured against Open Library, WorldCat, and a deliberately
        nonsense ISBN, every query form below returns 200.
 
-       Open Library is excluded from lychee.toml as of 2026-08-10 — it throttles
-       CI runners into timeouts, and a search URL was never falsifiable anyway.
-       See docs/reading.md. These links are unchecked; change them carefully.
+       Nothing checks these links automatically; change them carefully.
 
        Open Library is queried by ISBN when there is one. Note that this is
        strictly narrower than a title search — of the 4 books it had no ISBN

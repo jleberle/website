@@ -12,8 +12,9 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $(basename "$0") [book|article] [\"Title\"]" >&2
-  echo "Creates content/sources/<slug>/_index.md." >&2
+  echo "Usage: $(basename "$0") [book|article|zotero] [\"Title\"|citekey]" >&2
+  echo "       $(basename "$0") finish [--push] [slug]" >&2
+  echo "Creates content/sources/<slug>/_index.md, or marks one read." >&2
   echo "If type is omitted, the script prompts for it." >&2
   exit 1
 }
@@ -21,6 +22,71 @@ usage() {
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
 REPO_ROOT="$( cd "$SCRIPT_DIR/.." >/dev/null 2>&1 && pwd )"
 SOURCES_ROOT="$REPO_ROOT/content/sources"
+
+# `newsource.sh finish [--push] [slug]`: mark a source read — status read,
+# finish date, read_year, and finished_announced (so the reading feed treats
+# the event as new rather than as an old midnight post). With no slug, picks
+# from the sources currently marked `status: "reading"`.
+finish_source() {
+  local push=false slug="" f
+  [[ "${1:-}" == "--push" ]] && { push=true; shift; }
+  slug="${1:-}"
+  source "$SCRIPT_DIR/lib.sh"
+  if [[ -z "$slug" ]]; then
+    local candidates=()
+    for f in "$SOURCES_ROOT"/*/_index.md; do
+      grep -q '^status: *"reading"' "$f" 2>/dev/null && candidates+=("$(basename "$(dirname "$f")")")
+    done
+    [[ ${#candidates[@]} -gt 0 ]] || { echo "Nothing is marked as currently reading." >&2; exit 1; }
+    echo "Currently reading:" >&2
+    select choice in "${candidates[@]}"; do
+      [[ -n "${choice:-}" ]] && { slug="$choice"; break; }
+    done
+  fi
+  local file="$SOURCES_ROOT/$slug/_index.md"
+  [[ -f "$file" ]] || { echo "No source at content/sources/$slug/_index.md" >&2; exit 1; }
+
+  local finished
+  finished=$(read_with_default "Finished (YYYY-MM-DD)" "$(date +%Y-%m-%d)")
+  FINISHED="$finished" READ_YEAR="${finished%%-*}" ANNOUNCED="$(rfc3339_now)" python3 - "$file" <<'PY'
+import os, pathlib, re, sys
+
+path = pathlib.Path(sys.argv[1])
+lines = path.read_text().splitlines()
+end = lines.index("---", 1)
+head, body = lines[1:end], lines[end:]
+
+values = {
+    "status": '"read"',
+    "read_year": os.environ["READ_YEAR"],
+    "finished": '"%s"' % os.environ["FINISHED"],
+    "finished_announced": '"%s"' % os.environ["ANNOUNCED"],
+}
+
+out, seen = [], set()
+for line in head:
+    match = re.match(r"^([a-z_]+):", line)
+    key = match.group(1) if match else None
+    if key in values:
+        out.append("%s: %s" % (key, values[key]))
+        seen.add(key)
+    else:
+        out.append(line)
+for key, value in values.items():
+    if key not in seen:
+        out.append("%s: %s" % (key, value))
+
+path.write_text("\n".join(["---"] + out + body) + "\n")
+PY
+  echo "Marked $slug finished on $finished." >&2
+  if $push; then
+    local title
+    title="$(sed -n 's/^title: *"\(.*\)"[[:space:]]*$/\1/p' "$file" | head -1)"
+    "$SCRIPT_DIR/ship.sh" "Finished reading: ${title:-$slug}"
+  fi
+}
+
+[[ "${1:-}" == "finish" ]] && { shift; finish_source "$@"; exit 0; }
 
 SOURCE_TYPE=""
 TITLE=""
@@ -628,7 +694,7 @@ case "$STATUS" in
     ;;
   reading)
     STARTED=$(read_with_default "Started (YYYY-MM-DD)" "$TODAY")
-    # Stamped unconditionally, same as finishsource.sh does for
+    # Stamped unconditionally, same as `newsource.sh finish` does for
     # finished_announced: the reading feed's pubDate should read as "just
     # announced" rather than midnight on whatever date was entered above.
     STARTED_ANNOUNCED=$(rfc3339_now)

@@ -5,6 +5,14 @@
        writing simply by being listed in that page's `sources:` field. A source
        with nothing written about it still gets this page; that is the normal
        case for most of the ledger. */ -}}
+{{- /* A `sources:` key with no content/sources/<key>/_index.md (usually a
+       typo) would otherwise publish an empty phantom page and silently drop
+       the post's real connection. Fail the build instead. */ -}}
+{{- if not .File -}}
+  {{- $names := slice -}}
+  {{- range .Pages }}{{ $names = $names | append .RelPermalink }}{{ end -}}
+  {{- errorf "sources: %q has no content/sources/%s/_index.md — check the key in %s" .Data.Term .Data.Term (delimit $names ", ") -}}
+{{- end -}}
 {{- $p := .Params -}}
 {{- $type := $p.type | default "book" -}}
 {{- $typeLabel := $type | humanize -}}

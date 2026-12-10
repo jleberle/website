@@ -421,7 +421,7 @@
 /* Bibliography index (/sources/). Deliberately a dense list rather than the
    card treatment used on /reading/: this page's job is to be scanned for a
    title, and its per-row cost is what determines how large the library can
-   grow before page-size-lint objects. */
+   grow. */
 .bib-summary {
     margin: 0 0 1.6rem;
     padding-bottom: 0.9rem;

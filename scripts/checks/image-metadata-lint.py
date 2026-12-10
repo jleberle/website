@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
 """Fail when a published raster image still carries EXIF/XMP/IPTC metadata.
 
-scripts/to-avif.sh already strips this on every conversion it runs, but
-image-policy-lint.py only checks file *pairing* (a .jpg needs a sibling
-.avif) — it never inspects .avif files or metadata content. This is the
-actual enforcement: it catches an image that reached content/, static/, or
-assets/ without going through the helper, where EXIF can carry GPS
-coordinates, device identifiers, or timestamps that were never meant to be
-public.
+scripts/add-images.sh strips this on every image it adds; this catches an
+image that reached content/, static/, or assets/ any other way, where EXIF
+can carry GPS coordinates, device identifiers, or timestamps.
 """
 
 from __future__ import annotations
@@ -55,7 +51,7 @@ def main() -> int:
         print("Images with embedded EXIF/IPTC/XMP metadata found:")
         for path in violations:
             print(f"  {path}")
-        print("Strip metadata with scripts/to-avif.sh (which runs -strip on every conversion).")
+        print("Re-add them with scripts/add-images.sh, which strips metadata.")
         return 1
 
     print(f"Image metadata lint clean ({len(images)} raster files checked)")

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Offline checks for generated RSS and JSON Feed output.
+"""Offline checks for generated RSS output.
 
 This intentionally avoids network validators. It catches the feed portability
-issues most likely to regress locally: malformed XML/JSON, localhost URLs, and
+issues most likely to regress locally: malformed XML, localhost URLs, and
 relative URLs inside syndicated HTML content.
 
 It also guards READING-FEED LINK STABILITY — see check_reading_link_stability.
@@ -343,39 +343,6 @@ def check_reading_link_stability(public_dir: Path) -> list[Problem]:
     return problems
 
 
-def check_json_feed(path: Path, public_dir: Path) -> list[Problem]:
-    rel = str(path.relative_to(public_dir))
-    try:
-        feed = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        return [Problem(rel, f"malformed JSON: {exc}")]
-
-    problems: list[Problem] = []
-    if not feed.get("language"):
-        problems.append(Problem(rel, "language is missing"))
-    websub_hubs = [hub for hub in feed.get("hubs", []) if hub.get("type") == "WebSub"]
-    if not websub_hubs:
-        problems.append(Problem(rel, "WebSub hub is missing"))
-    for hub in websub_hubs:
-        problems.extend(check_absolute_url(str(hub.get("url", "")), rel, "WebSub hub url"))
-    for field in ("home_page_url", "feed_url", "icon", "favicon"):
-        value = feed.get(field)
-        if value:
-            problems.extend(check_absolute_url(str(value), rel, field))
-
-    for index, item in enumerate(feed.get("items", []), start=1):
-        title = item.get("title") or f"item {index}"
-        item_source = f"{rel} :: {title}"
-        for field in ("id", "url", "external_url", "image", "banner_image"):
-            value = item.get(field)
-            if value:
-                problems.extend(check_absolute_url(str(value), item_source, field))
-        content_html = item.get("content_html")
-        if content_html:
-            problems.extend(check_html_links(str(content_html), f"{item_source} content_html"))
-    return problems
-
-
 def main() -> int:
     args = [a for a in sys.argv[1:] if a != "--update"]
     update = "--update" in sys.argv[1:]
@@ -420,12 +387,6 @@ def main() -> int:
         rss_count += 1
         problems.extend(check_rss(path, public_dir))
 
-    json_path = public_dir / "feed.json"
-    if json_path.exists():
-        problems.extend(check_json_feed(json_path, public_dir))
-    else:
-        problems.append(Problem("feed.json", "JSON Feed file is missing"))
-
     problems.extend(check_reading_link_stability(public_dir))
 
     if problems:
@@ -434,7 +395,7 @@ def main() -> int:
         return 1
 
     tracked = len(load_link_snapshot())
-    print(f"Feed lint clean ({rss_count} RSS feeds + feed.json; "
+    print(f"Feed lint clean ({rss_count} RSS feeds; "
           f"{tracked} reading link(s) stable)")
     return 0
 

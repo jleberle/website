@@ -4,9 +4,8 @@
        Why these pages exist. The ledger used to render every source on
        /reading/, and each row carries a collapsed panel duplicating the whole
        source page — 69% of the page's bytes sat inside <details> elements most
-       readers never open. That put the page on track to fail
-       scripts/checks/page-size-lint.py at roughly 96 sources (measured: about
-       1.68 KiB per entry against a 160 KiB ceiling). Splitting by year is the
+       readers never open. That put the page on track to outgrow
+       its size budget at roughly 96 sources (about 1.68 KiB per entry). Splitting by year is the
        only arrangement that is permanently bounded rather than merely delayed:
        a year of reading has a natural ceiling, so a year page cannot grow past
        it however large the library gets. The library grows; the pages do not.

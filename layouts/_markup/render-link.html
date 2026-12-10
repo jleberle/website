@@ -6,8 +6,7 @@
 {{- if $isExternal }}{{ $rel = $rel | append "noopener" "noreferrer" }}{{ end -}}
 {{- if $isHumans }}{{ $rel = $rel | append "author" }}{{ end -}}
 {{- /* Bundle-relative links (PDFs etc.): resolve to the page resource and use
-       its RelPermalink. The invocation is what publishes the file now that
-       build.publishResources is false site-wide. */ -}}
+       its RelPermalink. */ -}}
 {{- $href := .Destination -}}
 {{- $lightbox := "" -}}
 {{- if and (not $url.IsAbs) (not (strings.HasPrefix $url.Path "/")) -}}

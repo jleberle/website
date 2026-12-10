@@ -28,8 +28,7 @@
     {{- $imgW = $r.width -}}
     {{- $imgH = $r.height -}}
 {{- else if $img -}}
-    {{- /* Non-raster (e.g. SVG): no resizing, but still invoke RelPermalink so
-           the file is published under build.publishResources=false. */ -}}
+    {{- /* Non-raster (e.g. SVG): no resizing, just fingerprint. */ -}}
     {{- $full := $img | fingerprint -}}
     {{- $finalSrc = $full.RelPermalink -}}
 {{- end -}}

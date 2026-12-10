@@ -3,7 +3,7 @@
 # site — the things that are specific to THIS repo on THIS machine, not
 # whether a program is installed.
 #
-# Tool presence (hugo, imagemagick, lychee, node, git, curl, gnupg) lives in
+# Tool presence (hugo, imagemagick, python, git) lives in
 # ~/git/dotfiles/homebrew/brewfile and is checked by `dots brew-check`
 # (`make brew-check` in that repo). This script used to duplicate that check;
 # it doesn't anymore. Run `dots brew-check` first if you're not sure the
@@ -11,7 +11,7 @@
 #
 # What's left here is config drift that only makes sense to check from
 # inside this repo: the pinned Hugo version vs. what's actually installed,
-# whether node_modules is populated, whether the Obsidian drafts folder
+# whether the Obsidian drafts folder
 # exists, whether WEBSITE_REPO is set. None of that is "install a program" —
 # it's "is this checkout set up correctly."
 #
@@ -84,25 +84,6 @@ else
     warn "hugo edition" "not the extended build" \
       "matching the deploy, which uses extended" "brew install hugo (Homebrew ships extended)"
   fi
-fi
-
-if [[ -d node_modules ]]; then
-  # Present is not the same as current: a checkout last installed months ago
-  # still has a node_modules, just with versions package-lock.json has since
-  # moved past (security floors included). `npm ls` exits non-zero on that.
-  if ! command -v npm >/dev/null 2>&1; then
-    ok "node_modules" "installed (npm not found, so not checked against the lockfile)"
-  elif npm ls --all >/dev/null 2>&1; then
-    ok "node_modules" "installed, matches package-lock.json"
-  else
-    warn "node_modules" "installed, but does not match package-lock.json" \
-      "preflight and the axe check to run the same tool versions as CI" \
-      "npm ci && npx playwright install chromium"
-  fi
-else
-  warn "node_modules" "not installed" \
-    "the pinned versions of html-validate and stylelint used by 'preflight --full' (falls back to npx otherwise, slower and unpinned)" \
-    "npm ci"
 fi
 
 # Names this machine's writing-log observation file. The hostname fallback is

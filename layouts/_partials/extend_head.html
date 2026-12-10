@@ -31,10 +31,3 @@
 {{- $bundle := . | resources.Concat "js/bundle.js" | minify | fingerprint }}
 <script defer src="{{ $bundle.RelPermalink }}" integrity="{{ $bundle.Data.Integrity }}" crossorigin="anonymous"></script>
 {{- end }}
-{{- /* Speculation Rules (prerender on pointerdown, for the View Transition
-       in 10-layout.css) are NOT inline here. They live in
-       static/speculationrules.json and are delivered by the
-       `Speculation-Rules` response header in static/_headers. That keeps every
-       inline <script> out of the page, so the CSP needs no hashes. Note the
-       header is the supported external form; <script type="speculationrules"
-       src=...> is not (see b0afe31). */}}

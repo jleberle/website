@@ -9,8 +9,7 @@ source's title/author from content/sources/<slug>/_index.md, searches, and
 downloads the largest artwork Apple has for the picked match — requesting an
 oversized `bb` URL (10000x10000) returns the true source resolution rather
 than iPic's hardcoded 600x600 cap. The result is handed straight to
-add-images.sh, which already produces cover.avif + a jpeg OG fallback and
-prints the front-matter snippet.
+add-images.sh, which writes cover.avif and prints the front-matter snippet.
 
 Which source a cover comes from, without --source or a search term: a review
 with exactly one `sources:` entry is taken to be about it, matching the

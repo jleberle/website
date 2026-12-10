@@ -34,7 +34,7 @@ set -euo pipefail
 
 usage() {
   echo "Usage: $(basename "$0") <article|review|quote> [--cover] [\"Title\"]" >&2
-  echo "Creates an ignored draft under drafts/<articles|reviews|quotes>/." >&2
+  echo "Creates a draft in the vault drafts folder (WEBSITE_DRAFTS_DIR)." >&2
   echo >&2
   echo "Non-interactive (for other front doors):" >&2
   echo "  --batch                  never prompt; unsupplied fields stay empty" >&2

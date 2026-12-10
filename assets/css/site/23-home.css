@@ -225,7 +225,7 @@ body.home .home-info {
    full-width hero above them: reviews' book jackets run as narrow as ~334px
    natively (see each review's cover image under content/reviews), so a wide
    hero treatment would upscale one past its real resolution and look soft
-   (image-display-lint.py would flag exactly that). A fixed 140px column
+   (it would look soft). A fixed 140px column
    (200px from the 56.25em / 900px tier up — see the block below) stays well
    under that ceiling for every cover, book jacket or article still alike,
    and leaves the rest of the lead's width to the text, which is most of

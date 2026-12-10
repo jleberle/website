@@ -16,16 +16,16 @@
 # Body images: Obsidian saves pasted screenshots next to the note itself
 # (attachmentFolderPath "./") and links them as vault-root-relative markdown
 # image links (newLinkFormat "absolute", useMarkdownLinks true) -- see
-# .obsidian/app.json. For articles and reviews, publish-draft.sh resolves
-# those links, copies the images into the post bundle, converts them to AVIF
-# via scripts/to-avif.sh, rewrites the links to {{< figure >}} shortcodes, and
+# the vault's .obsidian/app.json. For articles and reviews, publish-draft.sh resolves
+# those links, converts them into the post bundle via scripts/add-images.sh,
+# rewrites the links to {{< figure >}} shortcodes, and
 # removes the originals from the vault.
 #
 # Cover images: if the draft has both a `cover:` block (from newpost.sh
 # --cover) and a `sources:` credit, publish-draft.sh fetches the cover
 # automatically via scripts/fetch-cover.py once the bundle directory exists --
 # it reads the source's title/author, searches Apple's Books catalogue, and
-# writes cover.avif + cover.jpg. Best-effort: a network failure or a title
+# writes cover.avif. Best-effort: a network failure or a title
 # with no match warns and leaves the cover: block pointing at a file that
 # doesn't exist yet rather than blocking the rest of the publish. A draft
 # without sources: (or without a cover: block at all) is untouched, same as
@@ -118,7 +118,6 @@ fi
 DRAFT_INPUT="${ARGS[0]}"
 case "$DRAFT_INPUT" in
   /*)       DRAFT_PATH="$DRAFT_INPUT" ;;
-  drafts/*) DRAFT_PATH="$DRAFTS_ROOT/${DRAFT_INPUT#drafts/}" ;;  # legacy in-repo layout
   *)        DRAFT_PATH="$DRAFTS_ROOT/$DRAFT_INPUT" ;;
 esac
 
@@ -214,7 +213,6 @@ rm "$DRAFT_PATH"
 # Obsidian links these.
 if [[ "$SECTION" != "quotes" ]]; then
   VAULT_ROOT="${WEBSITE_VAULT_ROOT:-$HOME/Notes}"
-  TO_AVIF="$SCRIPT_DIR/to-avif.sh"
   IMAGE_MAP="$(python3 - "$TARGET_PATH" "$VAULT_ROOT" "$(dirname "$DRAFT_PATH")" <<'PY'
 import os
 import re
@@ -272,7 +270,7 @@ new_content = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", repl, content)
 
 
 def ensure_blank_lines_around_figures(text):
-    # Figure shortcodes are block-level; html-validate chokes if one lands
+    # Figure shortcodes are block-level; invalid HTML results if one lands
     # adjacent to paragraph text with no blank line separating them (the
     # renderer nests it inside the <p>, producing implicitly-closed/stray
     # tags). Force a blank line before and after every figure shortcode line.
@@ -299,18 +297,14 @@ PY
 )"
 
   if [[ -n "$IMAGE_MAP" ]]; then
+    IMG_TMP="$(mktemp -d)"
     while IFS=$'\t' read -r img_src img_ext img_stem; do
       [[ -z "$img_src" ]] && continue
-      img_dest="$TARGET_DIR/$img_stem.$img_ext"
-      cp "$img_src" "$img_dest"
-      if [[ "$img_ext" == "avif" ]]; then
-        echo "  copied (already avif): $img_stem.avif"
-      else
-        "$TO_AVIF" --no-jpeg --replace "$img_dest" >/dev/null
-        echo "  converted: $img_stem.avif"
-      fi
+      cp "$img_src" "$IMG_TMP/$img_stem.$img_ext"
+      "$SCRIPT_DIR/add-images.sh" "$TARGET_DIR" "$IMG_TMP/$img_stem.$img_ext" >/dev/null
       rm -f "$img_src"
     done <<< "$IMAGE_MAP"
+    rm -rf "$IMG_TMP"
   fi
 fi
 

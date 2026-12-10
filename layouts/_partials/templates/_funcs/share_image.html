@@ -1,6 +1,6 @@
 {{- /* Shared image resolution for og:image / twitter:image (opengraph.html,
        twitter_cards.html) — same priority order and same alt text for both:
-         1. frontmatter cover (prefer the JPEG variant; X/Twitter doesn't
+         1. frontmatter cover, as a build-time JPEG (X/Twitter doesn't
             reliably render AVIF, and OG crawlers are safest with JPEG too)
          2. in-body images (templates/_funcs/get_page_images.html), up to 6
          3. the site-wide share card (site.Params.images / assets/images/card.jpg)
@@ -13,16 +13,16 @@
 {{- if $page.Params.cover.image -}}
   {{- $url := "" -}}
   {{- $w := 0 -}}{{- $h := 0 -}}
-  {{- $jpegName := replaceRE `\.[^.]+$` ".jpg" $page.Params.cover.image -}}
-  {{- with $page.Resources.GetMatch $jpegName -}}
-    {{- $url = .Permalink -}}
-    {{- $w = .Width -}}{{- $h = .Height -}}
+  {{- /* Crawlers get a JPEG made from the cover at build time, capped at
+         1200px wide. */ -}}
+  {{- $cover := or ($page.Resources.GetMatch $page.Params.cover.image) (resources.Get $page.Params.cover.image) -}}
+  {{- with $cover -}}
+    {{- $jpg := .Process "jpg q85" -}}
+    {{- if gt .Width 1200 }}{{ $jpg = .Resize "1200x jpg q85" }}{{ end -}}
+    {{- $url = $jpg.Permalink -}}
+    {{- $w = $jpg.Width -}}{{- $h = $jpg.Height -}}
   {{- else -}}
-    {{- if (ne $page.Params.cover.relative true) -}}
-      {{- $url = $page.Params.cover.image | absURL -}}
-    {{- else -}}
-      {{- $url = (path.Join $page.RelPermalink $page.Params.cover.image) | absURL -}}
-    {{- end -}}
+    {{- $url = $page.Params.cover.image | absURL -}}
   {{- end -}}
   {{- $images = $images | append (dict "url" $url "width" $w "height" $h) -}}
 {{- else -}}

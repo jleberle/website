@@ -21,8 +21,9 @@ phantom source page at `/sources/<typo>/` with no title, author or year,
 captioned "Book" because that is the template default — and listing it in the
 bibliography — while the post's real connection to the work it meant to cite
 silently does not exist. Nothing in the build notices, because the page renders
-and every link to it resolves. `scripts/checks/connection-lint.py` is what
-catches it, and suggests the near-miss key it probably meant.
+and every link to it resolves. So `layouts/_partials/source_page.html` fails
+the build on a source page with no `_index.md`, naming the post that used the
+key.
 
 When two works by one author share a year, the key collides. The source that
 already exists keeps the bare key — its `/sources/<key>/` URL is published and
@@ -66,8 +67,7 @@ is one the service itself issued.** An ISBN identifies an edition in the world;
 it is not a promise that a given catalogue holds a page for it.
 `openlibrary.org/isbn/<isbn>` was exactly that kind of promise and it broke on 4
 of 45 books — not because the ISBNs were wrong but because Open Library had not
-catalogued those printings. Readers hit a 404 and the scheduled `lychee` run
-failed, because `404` is not in `lychee.toml`'s accept list.
+catalogued those printings. Readers hit a 404.
 
 A search URL cannot 404: the service always has a results page, even an empty
 one. So:
@@ -84,30 +84,9 @@ library catalogue search does not help with an archival file or a journal
 article, and those carry `access_url` or a DOI instead. Falling back to a title
 query is why 12 sources that previously offered no way off this site now do.
 
-Two things to know about the tradeoff:
-
-- **The link checker can no longer tell you a book is unfindable.** Reliability
-  by construction means `lychee` will see 200 whether or not the search returns
-  anything. If that signal is wanted back, it belongs in an advisory check
-  against Open Library's `search.json` API — reporting coverage, not failing a
-  build — rather than in a user-facing link that 404s.
-- **Open Library throttles hard enough to fail a build, and it is now
-  excluded from `lychee.toml`.** The prediction above was right about the cause
-  and wrong about the consequence. The 2026-08-10 scheduled run failed all 55
-  Open Library links at once — 55 timeouts at the 20s limit, zero OK — while the
-  same URLs answered in ~1.9s from a laptop. Open Library tarpits a datacenter
-  IP making 55 rapid hits on its search index rather than answering `429`, so
-  having `429` in the accept list protected nothing.
-
-  Combined with the point above, the check was spending 55 full-text queries
-  against a nonprofit's most expensive endpoint to learn nothing by
-  construction, and then failing the build for it. `^https?://openlibrary\.org/search`
-  is excluded now. WorldCat stays in: its `/isbn/` form is a real check.
-
-  The links themselves were not changed — they are working correctly for
-  readers. When Open Library does hold the edition, the ISBN search `303`s
-  straight through to the record, so a search URL is both the durable form and
-  the right destination.
+Nothing checks these links automatically. When Open Library does hold the
+edition, the ISBN search redirects straight to the record, so a search URL is
+both the durable form and the right destination.
 
 ## Ledger Pages
 
@@ -124,17 +103,13 @@ before the site is initialized and the page collection does not exist yet.
 The split exists for size. Every ledger row carries a collapsed panel repeating
 its whole source page, so 69% of the old single page sat inside `<details>`
 elements most readers never opened, at roughly 1.68 KiB per entry. That put it
-on course to fail `page-size-lint.py` at about 96 sources. Splitting by year is
+on course to pass 100 KiB at about 96 sources. Splitting by year is
 bounded rather than merely delayed: the index no longer grows with the library
 at all (measured flat at ~29 KiB from 50 sources to 3,000), and a year page is
 bounded by how much you read in a year rather than by how much you have read.
 
-The new limit is roughly **55 books logged in a single year** for a soft warning
-and **75 for a hard failure** — year pages take the lint's default 96/128 KiB
-ceilings, not the relaxed 128/160 KiB granted to `reading/index.html`. The
-busiest year on record is 10. If that ever changes, the fix is to add
-`reading/<year>/index.html` to `OVERRIDES` in the lint, on the same reasoning
-that granted the index its allowance: this content is intentionally dense.
+A year page stays under ~100 KiB until roughly **55 books logged in a single
+year**. The busiest year on record is 10.
 
 ## The Bibliography Index
 
@@ -159,7 +134,7 @@ deliberately not a link: real subjects go somewhere, this one has nowhere to go.
 
 The markup is otherwise deliberately lean — no collapsed panels, no catalogue
 links, no notes — because repeating each source page inline is exactly what put
-`/reading/` on course to fail the page-size lint. Measured against synthetic
+`/reading/` too large. Measured against synthetic
 libraries carrying representative subject counts, a row here costs **444 bytes**
 and the page grows dead linear:
 
@@ -170,8 +145,7 @@ and the page grows dead linear:
 | 300 | 132.9 KiB |
 | 400 | 176.3 KiB |
 
-That crosses the lint's 96 KiB soft warning at roughly **215 sources** and its
-128 KiB hard failure at **289**. Displaying subjects is what costs it: the row
+That passes ~96 KiB at roughly **215 sources** and ~128 KiB at **289**. Displaying subjects is what costs it: the row
 was 321 bytes and the ceiling 294/396 before, since each tag link carries a full
 href. Worth it for a bibliography that shows what its works are about, and it
 means a future filter can read the subjects already in the markup rather than
@@ -505,9 +479,9 @@ equally valid when you already have the details.
 ## Finishing a Source
 
 ```sh
-scripts/finishsource.sh puhak2026
-scripts/finishsource.sh                      # lists what is currently reading
-scripts/finishsource.sh --push puhak2026     # then preflight, commit, push
+scripts/newsource.sh finish puhak2026
+scripts/newsource.sh finish                    # lists what is currently reading
+scripts/newsource.sh finish --push puhak2026   # then preflight, commit, push
 ```
 
 It flips `status` to `read`, stamps `finished`, derives `read_year`, and records
