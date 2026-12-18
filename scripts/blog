@@ -15,7 +15,7 @@ case "$action" in
     fi
     if ! python3 -c 'import yaml, zoneinfo; assert yaml.__version__.startswith("6.")' 2>/dev/null; then
       python3 -m venv .venv
-      .venv/bin/python3 -m pip install -r requirements.txt
+      .venv/bin/python3 -m pip install -r scripts/requirements.txt
     fi
     [[ -x "resources/hugo-$pin/hugo" ]] || scripts/setup-hugo.sh
     ;;

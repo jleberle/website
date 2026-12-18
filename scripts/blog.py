@@ -21,7 +21,7 @@ from images import COVERS, attach
 try:
     import yaml
 except ImportError:
-    sys.exit("Install PyYAML with the Python used by scripts/blog (see requirements.txt).")
+    sys.exit("Install PyYAML with the Python used by scripts/blog (see scripts/requirements.txt).")
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "content"

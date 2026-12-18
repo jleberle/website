@@ -114,3 +114,6 @@ publishing and rollback with synthetic drafts and a simulated ship failure.
 The Fish registry in ~/git/dotfiles dispatches site commands here. Preserve
 the successful publish output line "  -> content/..." for Neovim's blog
 mapping. The shared paths.env supplies WEBSITE_REPO and WEBSITE_DRAFTS_DIR.
+
+Keep PyYAML in `scripts/requirements.txt` for local authoring. A root
+requirements file triggers an unnecessary pip install in Cloudflare Builds.

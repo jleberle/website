@@ -59,7 +59,7 @@ heading "SETUP — where things live"
 if python3 -c 'import yaml, zoneinfo' 2>/dev/null; then
   ok "Python" "PyYAML and zoneinfo available"
 else
-  warn "Python" "missing PyYAML or zoneinfo" "draft preparation" "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt"
+  warn "Python" "missing PyYAML or zoneinfo" "draft preparation" "python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements.txt"
 fi
 HUGO_V=""
 command -v hugo >/dev/null 2>&1 && HUGO_V="$(hugo version 2>/dev/null | awk '{print $2}')"
