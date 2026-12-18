@@ -115,6 +115,7 @@ include = [
 # under 02 Notes or Meta is in scope at all. Only what can still be hit is
 # listed here.
 exclude = [
+  "07 Blog/Published/**/*.md", # Archived drafts were already counted.
   "**/README.md",
 ]
 # The backstop, and it does real work under this scope: Zotero source notes

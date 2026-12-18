@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")/.."
+source scripts/env.sh
+action="${1:-help}"
+if [[ $# -gt 0 ]]; then shift; fi
+case "$action" in
+  new|preview|publish|edit) exec python3 scripts/blog.py "$action" "$@" ;;
+  test) exec python3 scripts/test_blog.py "$@" ;;
+  setup)
+    if [[ $# -gt 0 ]]; then
+      echo "Usage: scripts/blog setup (install pinned Hugo and missing Python requirements locally)"
+      [[ "$1" == --help || "$1" == -h ]]
+      exit
+    fi
+    if ! python3 -c 'import yaml, zoneinfo; assert yaml.__version__.startswith("6.")' 2>/dev/null; then
+      python3 -m venv .venv
+      .venv/bin/python3 -m pip install -r requirements.txt
+    fi
+    [[ -x "resources/hugo-$pin/hugo" ]] || scripts/setup-hugo.sh
+    ;;
+  serve) exec hugo server -D --navigateToChanged "$@" ;;
+  doctor) exec scripts/doctor.sh "$@" ;;
+  check) exec scripts/preflight.sh "$@" ;;
+  maintenance) python3 scripts/test_blog.py && exec scripts/preflight.sh "$@" ;;
+  images) exec scripts/add-images.sh "$@" ;;
+  source) exec scripts/newsource.sh "$@" ;;
+  *) echo "Usage: scripts/blog {new|preview|publish|edit|serve|check|test|setup|doctor|maintenance|images|source} [options]"
+     [[ "$action" == help || "$action" == --help ]] ;;
+esac

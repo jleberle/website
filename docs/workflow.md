@@ -28,11 +28,17 @@ scripts/publish-draft.sh articles/2026-06-24-post-title.md
 scripts/ship.sh "Publish: Post Title"
 ```
 
-`publish-draft.sh` moves the draft into `content/`, sets `draft: false`, stamps
-`publishDate`/`lastmod`, converts any images pasted into the draft (rewriting
-them to `figure` shortcodes), and fetches a review's cover from Apple Books
-when the draft has a `cover:` block and a `sources:` entry. `--push` runs
-`ship.sh` straight after; `--cite` appends a Works Cited list.
+Use `site preview` to render a vault draft with live reload on localhost:1313.
+Stop with Ctrl-C. Use `site serve` for the repository alone. Preview and
+publish prepare the same temporary copy, converting local Markdown images
+to AVIF and fetching requested book covers for reviews with sources.
+`--cite` adds Works Cited. Publishing builds before installing, preserves
+attachments and archives the original in `07 Blog/Published/` on success.
+`--push` runs ship.sh with its all-changes confirmation before archiving.
+
+`site edit` makes a vault copy. Preserve edit_revision to protect against
+concurrent changes. Choosing a new cover replaces the AVIF on publish.
+A canceled ship before staging restores the previous post and cover.
 
 ### Draft templates
 
@@ -40,7 +46,7 @@ Two front doors, one implementation. In Obsidian, the Templater templates
 (`~/Notes/Meta/templates/Website/`, versioned here in `templates/obsidian/`)
 collect the prompts and then call `scripts/newpost.sh`, which alone decides the
 slug, field order and collisions (`--batch`, `--print`, `--print-target`,
-`--print-slug` exist for them). Fix format bugs in `newpost.sh`, not the
+`--print-slug` exist for them). Fix format bugs in `scripts/blog.py`, not the
 templates.
 
 ```sh
@@ -62,7 +68,7 @@ scripts/add-images.sh content/articles/<dir> img1.jpg shot.png   # -> img1.avif,
 
 Each image is auto-oriented, capped at 2400px, **stripped of all metadata**
 (GPS included) and saved as AVIF in the bundle. The script prints the
-front-matter block or `figure` shortcode to paste; fill in the alt text.
+front-matter block or Markdown image to paste; fill in the alt text.
 
 Stripping happens before commit because the repo is public: a photo's GPS is
 exposed the moment it's pushed. Preflight's image-metadata check blocks any
@@ -143,7 +149,7 @@ be a guess. A century term page also lists its decades
 
 Rules of thumb for the subject list, since every tag makes a hub page:
 
-- Reuse an existing tag; check the spelling against `/tags/`.
+- The Obsidian picker uses `data/tags.json`. Reuse an existing tag; check the spelling against `/tags/`.
 - A tag wants three or more members, and shouldn't restate a broader tag every
   member already has.
 - `Native American History` is the field, not a subject: pair it with a
@@ -184,7 +190,7 @@ Footnotes use the margin rail automatically at ≥1280px.
 | Script | Purpose |
 |---|---|
 | `newpost.sh` | Create a draft in the vault |
-| `publish-draft.sh` | Move a draft into `content/` (`--cite`, `--push`) |
+| `publish-draft.sh` | Prepare a draft in `content/` (`--cite`, `--push`) |
 | `add-images.sh` | Add images to a bundle as clean AVIF |
 | `fetch-cover.py` | Fetch a review's cover from Apple Books |
 | `newsource.sh` | Create a source page (Zotero / Open Library / Crossref prefill); `newsource.sh finish` marks one read |

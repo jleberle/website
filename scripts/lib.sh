@@ -1,11 +1,5 @@
 #!/usr/bin/env bash
-# Shared bash helpers for the authoring scripts (newpost.sh, newsource.sh,
-# publish-draft.sh). Source, don't execute:
-#   source "$SCRIPT_DIR/lib.sh"
-#
-# These were previously copy-pasted verbatim across those five scripts, which
-# had already drifted (two different implementations of the same RFC3339
-# timestamp). Fix or extend a helper here once, for every caller.
+# Helpers shared by newsource.sh and its finish command.
 
 trim() {
   local value="$1"
@@ -18,23 +12,9 @@ yaml_escape() {
   printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
 }
 
-# Title -> URL slug, matching the Obsidian Templater templates in
-# ~/Notes/Meta/templates/Website byte for byte. Two rules do the work beyond
-# lowercasing: NFKD-decompose and drop combining marks, so "Montréal" slugs as
-# "montreal" rather than losing the letter to the separator pass; and delete
-# apostrophes outright, so possessives and contractions read "louisianas" and
-# "whered" like the rest of the archive, not "louisiana-s" and "where-d". A
-# plain sed pipeline can't do the first, hence python3 (already required by
-# eight preflight checks).
+# Use the post slug rule for the rare source without a citation key.
 slugify() {
-  python3 -c '
-import re, sys, unicodedata
-value = unicodedata.normalize("NFKD", sys.argv[1]).lower()
-value = "".join(c for c in value if not unicodedata.combining(c))
-value = re.sub(r"[\x27\u2018\u2019\u02bc]+", "", value)
-value = re.sub(r"[^a-z0-9]+", "-", value).strip("-")
-sys.stdout.write(value)
-' "$1"
+  "$(dirname "${BASH_SOURCE[0]}")/newpost.sh" article --batch --title "$1" --print-slug
 }
 
 rfc3339_now() {
@@ -95,10 +75,12 @@ _emit_list_field() {
 list_field() {
   local key="$1" raw="$2" item items=() trimmed=()
   IFS=',' read -r -a items <<< "$raw"
+  [[ ${#items[@]} -gt 0 ]] || return 0
   for item in "${items[@]}"; do
     item=$(trim "$item")
     [[ -n "$item" ]] && trimmed+=("$item")
   done
+  [[ ${#trimmed[@]} -gt 0 ]] || return 0
   _emit_list_field "$key" "${trimmed[@]}"
 }
 
@@ -111,5 +93,6 @@ list_field_lines() {
     item=$(trim "$item")
     [[ -n "$item" ]] && items+=("$item")
   done <<< "$values"
+  [[ ${#items[@]} -gt 0 ]] || return 0
   _emit_list_field "$key" "${items[@]}"
 }

@@ -17,6 +17,7 @@
 # Refuses to commit or push if preflight fails, leaving the working tree
 # exactly as it was so you can fix the issue and re-run.
 
+source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 set -euo pipefail
 
 usage() {

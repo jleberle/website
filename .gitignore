@@ -11,3 +11,5 @@ __pycache__/
 # re-add ~4 MB of third-party plugin bundles (the history still carries the
 # 86 blobs from last time).
 .obsidian/
+.blog-*/
+.venv/

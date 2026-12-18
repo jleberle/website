@@ -1,10 +1,10 @@
 {
-  "generated": "2026-10-27T14:37:42+00:00",
+  "generated": "2026-12-18T18:07:44+00:00",
   "sources": [
     {
       "name": "blog",
       "label": "Blog",
-      "words": 32528
+      "words": 37135
     },
     {
       "name": "notes",
@@ -13,11 +13,11 @@
     }
   ],
   "totals": {
-    "words": 58676,
-    "days": 43,
-    "first": "2011-02-14",
+    "words": 63283,
+    "days": 61,
+    "first": "2010-11-11",
     "last": "2026-10-13",
-    "average": 1365,
+    "average": 1037,
     "best_day": {
       "date": "2026-10-03",
       "words": 19242,
@@ -289,6 +289,24 @@
       }
     },
     {
+      "date": "2020-07-24",
+      "words": 798,
+      "net": 798,
+      "files": 1,
+      "sources": {
+        "blog": 798
+      }
+    },
+    {
+      "date": "2020-07-06",
+      "words": 120,
+      "net": 120,
+      "files": 1,
+      "sources": {
+        "blog": 120
+      }
+    },
+    {
       "date": "2020-05-21",
       "words": 464,
       "net": 464,
@@ -379,12 +397,39 @@
       }
     },
     {
+      "date": "2013-05-31",
+      "words": 72,
+      "net": 72,
+      "files": 1,
+      "sources": {
+        "blog": 72
+      }
+    },
+    {
       "date": "2013-04-20",
       "words": 132,
       "net": 132,
       "files": 1,
       "sources": {
         "blog": 132
+      }
+    },
+    {
+      "date": "2013-03-31",
+      "words": 97,
+      "net": 97,
+      "files": 1,
+      "sources": {
+        "blog": 97
+      }
+    },
+    {
+      "date": "2013-01-07",
+      "words": 85,
+      "net": 85,
+      "files": 1,
+      "sources": {
+        "blog": 85
       }
     },
     {
@@ -397,12 +442,57 @@
       }
     },
     {
+      "date": "2012-08-07",
+      "words": 167,
+      "net": 167,
+      "files": 1,
+      "sources": {
+        "blog": 167
+      }
+    },
+    {
+      "date": "2012-06-26",
+      "words": 270,
+      "net": 270,
+      "files": 2,
+      "sources": {
+        "blog": 270
+      }
+    },
+    {
+      "date": "2012-01-11",
+      "words": 44,
+      "net": 44,
+      "files": 1,
+      "sources": {
+        "blog": 44
+      }
+    },
+    {
+      "date": "2011-11-24",
+      "words": 42,
+      "net": 42,
+      "files": 1,
+      "sources": {
+        "blog": 42
+      }
+    },
+    {
       "date": "2011-11-23",
       "words": 395,
       "net": 395,
       "files": 1,
       "sources": {
         "blog": 395
+      }
+    },
+    {
+      "date": "2011-11-15",
+      "words": 182,
+      "net": 182,
+      "files": 1,
+      "sources": {
+        "blog": 182
       }
     },
     {
@@ -415,12 +505,84 @@
       }
     },
     {
+      "date": "2011-05-26",
+      "words": 55,
+      "net": 55,
+      "files": 1,
+      "sources": {
+        "blog": 55
+      }
+    },
+    {
+      "date": "2011-05-01",
+      "words": 211,
+      "net": 211,
+      "files": 1,
+      "sources": {
+        "blog": 211
+      }
+    },
+    {
+      "date": "2011-02-20",
+      "words": 204,
+      "net": 204,
+      "files": 1,
+      "sources": {
+        "blog": 204
+      }
+    },
+    {
       "date": "2011-02-14",
       "words": 657,
       "net": 657,
       "files": 1,
       "sources": {
         "blog": 657
+      }
+    },
+    {
+      "date": "2011-02-02",
+      "words": 241,
+      "net": 241,
+      "files": 1,
+      "sources": {
+        "blog": 241
+      }
+    },
+    {
+      "date": "2011-01-07",
+      "words": 900,
+      "net": 900,
+      "files": 1,
+      "sources": {
+        "blog": 900
+      }
+    },
+    {
+      "date": "2010-12-08",
+      "words": 105,
+      "net": 105,
+      "files": 1,
+      "sources": {
+        "blog": 105
+      }
+    },
+    {
+      "date": "2010-11-29",
+      "words": 342,
+      "net": 342,
+      "files": 1,
+      "sources": {
+        "blog": 342
+      }
+    },
+    {
+      "date": "2010-11-11",
+      "words": 672,
+      "net": 672,
+      "files": 1,
+      "sources": {
+        "blog": 672
       }
     }
   ],
@@ -579,6 +741,24 @@
       "average": 1146
     },
     {
+      "key": "2020-07-20",
+      "label": "Week of Jul 24, 2020",
+      "words": 798,
+      "days": 1,
+      "start": "2020-07-24",
+      "end": "2020-07-24",
+      "average": 798
+    },
+    {
+      "key": "2020-07-06",
+      "label": "Week of Jul 6, 2020",
+      "words": 120,
+      "days": 1,
+      "start": "2020-07-06",
+      "end": "2020-07-06",
+      "average": 120
+    },
+    {
       "key": "2020-05-18",
       "label": "Week of May 21, 2020",
       "words": 464,
@@ -669,6 +849,15 @@
       "average": 1657
     },
     {
+      "key": "2013-05-27",
+      "label": "Week of May 31, 2013",
+      "words": 72,
+      "days": 1,
+      "start": "2013-05-31",
+      "end": "2013-05-31",
+      "average": 72
+    },
+    {
       "key": "2013-04-15",
       "label": "Week of Apr 20, 2013",
       "words": 132,
@@ -676,6 +865,24 @@
       "start": "2013-04-20",
       "end": "2013-04-20",
       "average": 132
+    },
+    {
+      "key": "2013-03-25",
+      "label": "Week of Mar 31, 2013",
+      "words": 97,
+      "days": 1,
+      "start": "2013-03-31",
+      "end": "2013-03-31",
+      "average": 97
+    },
+    {
+      "key": "2013-01-07",
+      "label": "Week of Jan 7, 2013",
+      "words": 85,
+      "days": 1,
+      "start": "2013-01-07",
+      "end": "2013-01-07",
+      "average": 85
     },
     {
       "key": "2012-10-22",
@@ -687,13 +894,49 @@
       "average": 593
     },
     {
+      "key": "2012-08-06",
+      "label": "Week of Aug 7, 2012",
+      "words": 167,
+      "days": 1,
+      "start": "2012-08-07",
+      "end": "2012-08-07",
+      "average": 167
+    },
+    {
+      "key": "2012-06-25",
+      "label": "Week of Jun 26, 2012",
+      "words": 270,
+      "days": 1,
+      "start": "2012-06-26",
+      "end": "2012-06-26",
+      "average": 270
+    },
+    {
+      "key": "2012-01-09",
+      "label": "Week of Jan 11, 2012",
+      "words": 44,
+      "days": 1,
+      "start": "2012-01-11",
+      "end": "2012-01-11",
+      "average": 44
+    },
+    {
       "key": "2011-11-21",
       "label": "Week of Nov 23, 2011",
-      "words": 395,
-      "days": 1,
+      "words": 437,
+      "days": 2,
       "start": "2011-11-23",
-      "end": "2011-11-23",
-      "average": 395
+      "end": "2011-11-24",
+      "average": 218
+    },
+    {
+      "key": "2011-11-14",
+      "label": "Week of Nov 15, 2011",
+      "words": 182,
+      "days": 1,
+      "start": "2011-11-15",
+      "end": "2011-11-15",
+      "average": 182
     },
     {
       "key": "2011-10-03",
@@ -705,13 +948,76 @@
       "average": 83
     },
     {
+      "key": "2011-05-23",
+      "label": "Week of May 26, 2011",
+      "words": 55,
+      "days": 1,
+      "start": "2011-05-26",
+      "end": "2011-05-26",
+      "average": 55
+    },
+    {
+      "key": "2011-04-25",
+      "label": "Week of May 1, 2011",
+      "words": 211,
+      "days": 1,
+      "start": "2011-05-01",
+      "end": "2011-05-01",
+      "average": 211
+    },
+    {
       "key": "2011-02-14",
       "label": "Week of Feb 14, 2011",
-      "words": 657,
-      "days": 1,
+      "words": 861,
+      "days": 2,
       "start": "2011-02-14",
-      "end": "2011-02-14",
-      "average": 657
+      "end": "2011-02-20",
+      "average": 430
+    },
+    {
+      "key": "2011-01-31",
+      "label": "Week of Feb 2, 2011",
+      "words": 241,
+      "days": 1,
+      "start": "2011-02-02",
+      "end": "2011-02-02",
+      "average": 241
+    },
+    {
+      "key": "2011-01-03",
+      "label": "Week of Jan 7, 2011",
+      "words": 900,
+      "days": 1,
+      "start": "2011-01-07",
+      "end": "2011-01-07",
+      "average": 900
+    },
+    {
+      "key": "2010-12-06",
+      "label": "Week of Dec 8, 2010",
+      "words": 105,
+      "days": 1,
+      "start": "2010-12-08",
+      "end": "2010-12-08",
+      "average": 105
+    },
+    {
+      "key": "2010-11-29",
+      "label": "Week of Nov 29, 2010",
+      "words": 342,
+      "days": 1,
+      "start": "2010-11-29",
+      "end": "2010-11-29",
+      "average": 342
+    },
+    {
+      "key": "2010-11-08",
+      "label": "Week of Nov 11, 2010",
+      "words": 672,
+      "days": 1,
+      "start": "2010-11-11",
+      "end": "2010-11-11",
+      "average": 672
     }
   ],
   "months": [
@@ -797,6 +1103,15 @@
       "average": 1146
     },
     {
+      "key": "2020-07",
+      "label": "July 2020",
+      "words": 918,
+      "days": 2,
+      "start": "2020-07-06",
+      "end": "2020-07-24",
+      "average": 459
+    },
+    {
       "key": "2020-05",
       "label": "May 2020",
       "words": 464,
@@ -860,6 +1175,15 @@
       "average": 1657
     },
     {
+      "key": "2013-05",
+      "label": "May 2013",
+      "words": 72,
+      "days": 1,
+      "start": "2013-05-31",
+      "end": "2013-05-31",
+      "average": 72
+    },
+    {
       "key": "2013-04",
       "label": "April 2013",
       "words": 132,
@@ -867,6 +1191,24 @@
       "start": "2013-04-20",
       "end": "2013-04-20",
       "average": 132
+    },
+    {
+      "key": "2013-03",
+      "label": "March 2013",
+      "words": 97,
+      "days": 1,
+      "start": "2013-03-31",
+      "end": "2013-03-31",
+      "average": 97
+    },
+    {
+      "key": "2013-01",
+      "label": "January 2013",
+      "words": 85,
+      "days": 1,
+      "start": "2013-01-07",
+      "end": "2013-01-07",
+      "average": 85
     },
     {
       "key": "2012-10",
@@ -878,13 +1220,40 @@
       "average": 593
     },
     {
+      "key": "2012-08",
+      "label": "August 2012",
+      "words": 167,
+      "days": 1,
+      "start": "2012-08-07",
+      "end": "2012-08-07",
+      "average": 167
+    },
+    {
+      "key": "2012-06",
+      "label": "June 2012",
+      "words": 270,
+      "days": 1,
+      "start": "2012-06-26",
+      "end": "2012-06-26",
+      "average": 270
+    },
+    {
+      "key": "2012-01",
+      "label": "January 2012",
+      "words": 44,
+      "days": 1,
+      "start": "2012-01-11",
+      "end": "2012-01-11",
+      "average": 44
+    },
+    {
       "key": "2011-11",
       "label": "November 2011",
-      "words": 395,
-      "days": 1,
-      "start": "2011-11-23",
-      "end": "2011-11-23",
-      "average": 395
+      "words": 619,
+      "days": 3,
+      "start": "2011-11-15",
+      "end": "2011-11-24",
+      "average": 206
     },
     {
       "key": "2011-10",
@@ -896,13 +1265,49 @@
       "average": 83
     },
     {
+      "key": "2011-05",
+      "label": "May 2011",
+      "words": 266,
+      "days": 2,
+      "start": "2011-05-01",
+      "end": "2011-05-26",
+      "average": 133
+    },
+    {
       "key": "2011-02",
       "label": "February 2011",
-      "words": 657,
+      "words": 1102,
+      "days": 3,
+      "start": "2011-02-02",
+      "end": "2011-02-20",
+      "average": 367
+    },
+    {
+      "key": "2011-01",
+      "label": "January 2011",
+      "words": 900,
       "days": 1,
-      "start": "2011-02-14",
-      "end": "2011-02-14",
-      "average": 657
+      "start": "2011-01-07",
+      "end": "2011-01-07",
+      "average": 900
+    },
+    {
+      "key": "2010-12",
+      "label": "December 2010",
+      "words": 105,
+      "days": 1,
+      "start": "2010-12-08",
+      "end": "2010-12-08",
+      "average": 105
+    },
+    {
+      "key": "2010-11",
+      "label": "November 2010",
+      "words": 1014,
+      "days": 2,
+      "start": "2010-11-11",
+      "end": "2010-11-29",
+      "average": 507
     }
   ],
   "years": [
@@ -936,11 +1341,11 @@
     {
       "key": "2020",
       "label": "2020",
-      "words": 1610,
-      "days": 2,
+      "words": 2528,
+      "days": 4,
       "start": "2020-05-21",
       "end": "2020-09-17",
-      "average": 805
+      "average": 632
     },
     {
       "key": "2017",
@@ -981,29 +1386,38 @@
     {
       "key": "2013",
       "label": "2013",
-      "words": 132,
-      "days": 1,
-      "start": "2013-04-20",
-      "end": "2013-04-20",
-      "average": 132
+      "words": 386,
+      "days": 4,
+      "start": "2013-01-07",
+      "end": "2013-05-31",
+      "average": 96
     },
     {
       "key": "2012",
       "label": "2012",
-      "words": 593,
-      "days": 1,
-      "start": "2012-10-28",
+      "words": 1074,
+      "days": 4,
+      "start": "2012-01-11",
       "end": "2012-10-28",
-      "average": 593
+      "average": 268
     },
     {
       "key": "2011",
       "label": "2011",
-      "words": 1135,
+      "words": 2970,
+      "days": 10,
+      "start": "2011-01-07",
+      "end": "2011-11-24",
+      "average": 297
+    },
+    {
+      "key": "2010",
+      "label": "2010",
+      "words": 1119,
       "days": 3,
-      "start": "2011-02-14",
-      "end": "2011-11-23",
-      "average": 378
+      "start": "2010-11-11",
+      "end": "2010-12-08",
+      "average": 373
     }
   ]
 }

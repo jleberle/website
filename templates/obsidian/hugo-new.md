@@ -57,33 +57,31 @@ if (kind === "review") {
   slug = (await tp.system.prompt("Slug", suggested)) || suggested;
 }
 
-const description = (await tp.system.prompt("Description (optional)")) || "";
-const summary = (await tp.system.prompt("Summary override (optional)")) || "";
-const series = (await tp.system.prompt('Series name, for multi-part posts (optional; same name on every part, e.g. "My Summer With Claude")')) || "";
-const tags = (await tp.system.prompt("Tags, comma-separated (optional; reuse existing tags; new tag only if a second post will share it)")) || "";
-const eras = (await tp.system.prompt("Eras, comma-separated (optional; a decade like 1970s or a century like 19th Century — reuse existing eras)")) || "";
-// The work a post is about is named once, by its source key — the directory
-// name under content/sources/, a citation-style lastname+year. Its title,
-// author, publisher and year live on that page, so nothing here re-types them.
-const sources = (await tp.system.prompt("Source key(s), comma-separated, e.g. mckenziejones2015 (optional)")) || "";
-// Must be a subset of `sources` — labels which of those links the piece is
-// centrally about rather than merely cites.
-const about = (await tp.system.prompt("About: which source key(s) this piece is centrally about, comma-separated, subset of the above (optional)")) || "";
-
-let externalUrl = "";
-if (kind === "review") {
-  externalUrl = (await tp.system.prompt("Reviewed work URL (optional)")) || "";
-} else if (kind === "quote") {
-  externalUrl = (await tp.system.prompt("External URL for this passage (optional)")) || "";
+const vocabulary = JSON.parse(require("fs").readFileSync(path.join(REPO, "data/tags.json"), "utf8"));
+const selected = [];
+while (true) {
+  const choices = ["Done", "More metadata…", ...vocabulary.filter(t => !selected.includes(t))];
+  const item = await tp.system.suggester(choices, choices, false, "Tags • " + selected.join(", "));
+  if (item === "More metadata…") {
+    selected.push(null);
+    break;
+  }
+  if (!item || item === "Done") break;
+  selected.push(item);
 }
-
-// Quotes carry no cover — they publish as flat files, not page bundles.
-let wantsCover = false, coverAlt = "", coverCaption = "";
-if (kind !== "quote") {
-  wantsCover = /^y(es)?$/i.test(((await tp.system.prompt("Add cover metadata? yes/no")) || "").trim());
-  coverAlt = wantsCover ? ((await tp.system.prompt("Cover alt text (optional)")) || "") : "";
-  coverCaption = wantsCover ? ((await tp.system.prompt("Cover caption (optional)")) || "") : "";
-}
+const more = selected.includes(null);
+const tags = selected.filter(Boolean).join(", ");
+const ask = async label => more ? (await tp.system.prompt(label)) || "" : "";
+const description = await ask("Description");
+const summary = await ask("Summary override");
+const series = await ask("Series");
+const eras = await ask("Eras, comma-separated");
+const sources = await ask("Source keys, comma-separated");
+const about = sources ? await ask("About (subset of source keys)") : "";
+const externalUrl = kind === "article" ? "" : await ask("External URL");
+const cover = kind === "quote" ? "" : await ask("Cover attachment filename or cover.avif for automatic review lookup");
+const coverAlt = cover ? await ask("Cover alt text") : "";
+const coverCaption = cover ? await ask("Cover caption") : "";
 
 const args = [kind, "--batch", "--title", title];
 if (slug) args.push("--slug", slug);
@@ -95,8 +93,8 @@ args.push("--eras", eras);
 args.push("--sources", sources);
 args.push("--about", about);
 args.push("--url", externalUrl);
-if (wantsCover) {
-  args.push("--cover", "--cover-alt", coverAlt, "--cover-caption", coverCaption);
+if (cover) {
+  args.push("--cover-image", cover, "--cover-alt", coverAlt, "--cover-caption", coverCaption);
 }
 
 const run = (extra) =>

@@ -17,16 +17,11 @@ IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".avif", ".webp"}
 
 
 def has_metadata(path: Path) -> bool:
-    for kind in ("EXIF", "IPTC", "XMP"):
-        result = subprocess.run(
-            ["identify", "-format", f"%[{kind}:*]", str(path)],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if result.stdout.strip():
-            return True
-    return False
+    result = subprocess.run(
+        ["identify", "-format", "%[EXIF:*]%[IPTC:*]%[XMP:*]", str(path)],
+        capture_output=True, check=True,
+    )
+    return bool(result.stdout.strip())
 
 
 def main() -> int:
@@ -46,7 +41,11 @@ def main() -> int:
             continue
         images.extend(path for path in root.rglob("*") if path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES)
 
-    violations = [path for path in sorted(images) if has_metadata(path)]
+    try:
+        violations = [path for path in sorted(images) if has_metadata(path)]
+    except subprocess.CalledProcessError as exc:
+        print(f"Cannot inspect {exc.cmd[-1]}: {exc.stderr.decode(errors='replace')}", file=sys.stderr)
+        return 2
     if violations:
         print("Images with embedded EXIF/IPTC/XMP metadata found:")
         for path in violations:

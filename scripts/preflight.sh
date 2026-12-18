@@ -15,6 +15,7 @@
 # regenerated here (not checked) so the refreshed JSON rides along with the
 # push, and the Obsidian template drift note is informational only.
 
+source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 set -uo pipefail
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
@@ -32,6 +33,9 @@ fail() {
 }
 note() { printf '\033[33m⚠ %s\033[0m\n' "$1"; }
 
+case "${1:-}" in
+  --help|-h) echo "Usage: scripts/preflight.sh [--strict]"; exit 0 ;;
+esac
 step "published drafts"
 if OUT=$(python3 scripts/checks/draft-lint.py content 2>&1); then pass "$OUT"; else
   fail "A post marked draft: true is in content/, so it will NOT appear on the site." \
@@ -65,10 +69,15 @@ step "hugo build"
 if OUT=$(hugo --minify 2>&1); then
   WARN_LINES=$(grep '^WARN' <<<"$OUT" || true)
   [[ -n "$WARN_LINES" ]] && printf '%s\n' "$WARN_LINES"
-  pass "build passed"
+  if [[ -n "$WARN_LINES" && " $* " == *" --strict "* ]]; then
+    fail "Hugo emitted warnings." "Resolve the warnings above."
+  else
+    pass "build passed"
+  fi
 else
   fail "Hugo could not build the site; nothing would deploy." \
-       "The first error names the file and line." "$(grep -E '^(ERROR|Error)' <<<"$OUT")"
+       "The first error names the file and line." "$OUT"
+  exit 1
 fi
 
 step "inline script/style"

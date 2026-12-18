@@ -19,6 +19,8 @@
 #   scripts/doctor.sh          # report
 #   scripts/doctor.sh --quiet  # print only problems
 
+source "$(dirname "${BASH_SOURCE[0]}")/env.sh"
+
 set -uo pipefail
 
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
@@ -54,6 +56,11 @@ $QUIET || printf '(Tool presence is checked separately — run: dots brew-check)
 
 heading "SETUP — where things live"
 
+if python3 -c 'import yaml, zoneinfo' 2>/dev/null; then
+  ok "Python" "PyYAML and zoneinfo available"
+else
+  warn "Python" "missing PyYAML or zoneinfo" "draft preparation" "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt"
+fi
 HUGO_V=""
 command -v hugo >/dev/null 2>&1 && HUGO_V="$(hugo version 2>/dev/null | awk '{print $2}')"
 
@@ -75,7 +82,7 @@ else
   else
     warn "hugo pin" "local $LOCAL, deploy builds with $PINNED" \
       "the live build to behave like this one" \
-      "echo $LOCAL > .hugo-version (once the matching .deb is published), then update Cloudflare Workers Builds's HUGO_VERSION build variable to match"
+      "scripts/setup-hugo.sh"
   fi
 
   if [[ "$HUGO_V" == *extended* ]]; then

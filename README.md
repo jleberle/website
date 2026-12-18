@@ -10,29 +10,29 @@ Install [Hugo](https://gohugo.io/installation/) (extended), Python 3, Git and
 [ImageMagick](https://imagemagick.org/), then:
 
 ```sh
-scripts/doctor.sh
+scripts/blog setup
+scripts/blog doctor
 ```
 
-That checks this *checkout*: the Hugo version against the deploy's pin, the
-Obsidian drafts folder, `WEBSITE_REPO`, and the writing-log merge driver.
+Setup installs the pinned Hugo locally and creates a virtual environment
+if the draft tools need PyYAML. CI and the writing log use standard Python.
 
 ## Publishing a post
 
+In Obsidian, use **hugo-new** to create a draft and **hugo-post** to preview,
+choose a cover, edit or publish. The Fish command `site` also works from
+any directory. From the checkout, use `scripts/blog` in place of `site`.
+
 ```sh
-scripts/newpost.sh article "Post Title"        # 1. draft, in the Obsidian vault
-hugo server                                    # 2. write; preview at localhost:1313
-scripts/publish-draft.sh                       # 3. pick the draft, move it into content/
-scripts/add-images.sh content/articles/<dir> --cover photo.jpg   # 4. if it needs images
-scripts/ship.sh "Publish: Post Title"          # 5. check, commit, push = deploy
+site new article "Post Title"
+site preview
+site publish --push
+site edit
 ```
 
-Images pasted into the draft are converted automatically in step 3, and a
-review's cover is fetched from Apple Books. `publish-draft.sh --push` folds
-step 5 in.
-
-`add-images.sh` is the whole image pipeline: it strips metadata (GPS included)
-and saves AVIF. Hugo makes every responsive size and the social-preview JPEG at
-build time.
+Without `--push`, publish prepares the post locally. Use `site ship` later.
+Run `site test` for isolated publishing tests or `site maintenance --strict`
+to include the full preflight and treat Hugo warnings as errors.
 
 Pushing *is* deploying (Cloudflare Workers Builds builds from the push), so
 `ship.sh` runs `scripts/preflight.sh` first and commits nothing if it fails.
@@ -69,8 +69,7 @@ directory.
 | `docs/` | Operational and workflow documentation |
 
 Drafts live in the Obsidian vault at `~/Notes/07 Blog/Drafts/` (override:
-`WEBSITE_DRAFTS_DIR`), outside the repo, until `scripts/publish-draft.sh` moves
-them into `content/`. The Templater templates in `templates/obsidian/` are a
+`WEBSITE_DRAFTS_DIR`), outside the repo, until publishing archives them in `07 Blog/Published/`. The Templater templates in `templates/obsidian/` are a
 versioned copy of the vault's; `scripts/sync-templates.sh` reconciles them.
 
 ## Documentation

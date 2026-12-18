@@ -29,8 +29,8 @@ MODE="$1"
 FILE="$2"
 [[ -f "$FILE" ]] || { echo "File not found: $FILE" >&2; exit 1; }
 
-BIB="${WEBSITE_BIBLIOGRAPHY:-$HOME/Documents/Library/Library.json}"
-CSL="${WEBSITE_CSL:-$HOME/git/dotfiles/writing/pandoc/chicago-notes-bibliography-18th-edition.csl}"
+BIB="${WEBSITE_BIBLIOGRAPHY:-${ZOTERO_LIBRARY_JSON:-$HOME/Documents/Library/Library.json}}"
+CSL="${WEBSITE_CSL:-${DOTFILES_DIR:-$HOME/git/dotfiles}/writing/pandoc/chicago-notes-bibliography-18th-edition.csl}"
 PANDOC="${PANDOC:-pandoc}"
 
 case "$MODE" in
@@ -60,10 +60,10 @@ for k in found:
 PY
     ;;
   --bibliography)
-    command -v "$PANDOC" >/dev/null 2>&1 || { echo "pandoc not found (set PANDOC)" >&2; exit 3; }
-    [[ -f "$BIB" ]] || { echo "Bibliography not found: $BIB (set WEBSITE_BIBLIOGRAPHY)" >&2; exit 3; }
     KEYS="$("$0" --keys "$FILE")"
     [[ -n "$KEYS" ]] || exit 0
+    command -v "$PANDOC" >/dev/null 2>&1 || { echo "pandoc not found (set PANDOC)" >&2; exit 3; }
+    [[ -f "$BIB" ]] || { echo "Bibliography not found: $BIB (set WEBSITE_BIBLIOGRAPHY)" >&2; exit 3; }
     NOCITE="$(printf '@%s, ' $KEYS)"
     NOCITE="${NOCITE%, }"
     CSL_ARG=()
