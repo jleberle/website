@@ -67,11 +67,7 @@ command -v hugo >/dev/null 2>&1 && HUGO_V="$(hugo version 2>/dev/null | awk '{pr
 if [[ -z "$HUGO_V" ]]; then
   warn "hugo" "not found" "building the site at all" "dots brew-check (or: brew install hugo)"
 else
-  # The pin in .hugo-version tracks what Cloudflare Workers Builds' own
-  # HUGO_VERSION build variable is set to (dashboard-managed, not read from
-  # this repo — see docs/operations.md). A local version ahead of it can use
-  # features the deploy cannot, so the build passes here and fails there —
-  # the one drift worth naming explicitly.
+  # GitHub Actions installs the Hugo version pinned in this repository.
   PINNED="$(cat .hugo-version 2>/dev/null)"
   LOCAL="$(printf '%s' "$HUGO_V" | sed -E 's/^v?([0-9]+\.[0-9]+\.[0-9]+).*/\1/')"
   if [[ -z "$PINNED" ]]; then

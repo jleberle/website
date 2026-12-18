@@ -34,7 +34,7 @@ Without `--push`, publish prepares the post locally. Use `site ship` later.
 Run `site test` for isolated publishing tests or `site maintenance --strict`
 to include the full preflight and treat Hugo warnings as errors.
 
-Pushing *is* deploying (Cloudflare Workers Builds builds from the push), so
+GitHub Actions deploys pushes to `main` after both checks pass. Locally,
 `ship.sh` runs `scripts/preflight.sh` first and commits nothing if it fails.
 Every failure prints a **Fix:** line. The checks are listed in
 [docs/operations.md](docs/operations.md#preflight).

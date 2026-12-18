@@ -18,9 +18,8 @@ for what those documents don't say, plus a router to the one that does.
 
 `ship.sh` runs the preflight gate and **refuses to commit or push** if it
 fails, leaving the tree untouched. Committing by hand bypasses that gate
-entirely. Pushing *is* deploying — Cloudflare Workers Builds builds from the
-push — so a bad commit is a bad live site, with no separate deploy step to
-catch it.
+locally. GitHub Actions repeats preflight and requires the secret scan to pass
+before deploying the validated site from main.
 
 `ship.sh` uses `git add -A`, which is why it prints every pending change and
 asks first: unrelated in-progress work will otherwise ride along. `--yes`
@@ -115,5 +114,4 @@ The Fish registry in ~/git/dotfiles dispatches site commands here. Preserve
 the successful publish output line "  -> content/..." for Neovim's blog
 mapping. The shared paths.env supplies WEBSITE_REPO and WEBSITE_DRAFTS_DIR.
 
-Keep PyYAML in `scripts/requirements.txt` for local authoring. A root
-requirements file triggers an unnecessary pip install in Cloudflare Builds.
+Keep PyYAML in `scripts/requirements.txt` for local authoring.

@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Pre-push gate. Pushing deploys (Cloudflare Workers Builds builds from the
-# push), so these are the checks for damage a follow-up commit can't undo:
+# Run locally before pushing and in GitHub Actions before deployment.
 #
 #   1. published drafts   — a draft: true post in content/ silently never shows
 #   2. image metadata     — EXIF/GPS on an image is public the moment it's pushed

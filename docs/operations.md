@@ -4,23 +4,26 @@
 
 GitHub (`origin`, `jleberle/website`) is the only remote.
 
-Cloudflare Workers Builds watches the repo (dashboard-managed config, nothing
-here). **Every push to `main` deploys**; other branches build to preview URLs.
+GitHub Actions publishes eligible pushes to `main` to the existing
+`jaredeberleorg` Worker. PRs and manual runs only check the site. There are
+no automatic branch preview URLs. Use `site preview` locally.
 
-- build command: `hugo --minify`. Don't add RFC 9530 `Content-Digest` headers
-  back: Cloudflare compresses after they're set, so they were wrong for nearly
-  every client.
-- deploy command: `npx wrangler@4.158.0 deploy` (`… versions upload` for
-  previews). Bump both by hand and update this line.
-- Hugo version: Cloudflare's `HUGO_VERSION` build variable, kept equal to
-  `.hugo-version` by hand (see [Upgrading Hugo](#upgrading-hugo)).
-- `wrangler.jsonc` serves `./public` via Workers Assets, which honors
-  `public/_headers` and `_redirects`.
+### One-time setup
 
-Because the push *is* the deploy, CI reports after the site is already live.
-The gate that matters is local: `scripts/ship.sh`, or the global pre-push hook
-(`~/git/dotfiles/git/hooks/pre-push`) for a bare `git push`. Bypass with
-`git push --no-verify`.
+1. Create a [Cloudflare Workers API token](https://developers.cloudflare.com/workers/ci-cd/external-cicd/github-actions/)
+   for the hosting account with Workers Scripts (Edit) and Account Settings (Read).
+2. Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as GitHub Actions
+   repository secrets. Only the Wrangler step receives them.
+3. Before pushing the migration, [disconnect Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/#disconnecting-builds)
+   under Workers & Pages → jaredeberleorg → Settings → Builds → Disconnect.
+   Keep the Worker, domains and routes. Check the first **Deploy and notify**
+   run and the live site. If deployment fails, fix the credentials and rerun
+   failed jobs within the artifact's one-day retention period.
+
+The deploy command pins Wrangler in `.github/workflows/site-checks.yml`.
+`wrangler.jsonc` serves `public/` via Workers Assets, including `_headers` and
+`_redirects`. Avoid RFC 9530 `Content-Digest` headers because Cloudflare
+compresses responses after setting them.
 
 ## Preflight
 
@@ -48,9 +51,12 @@ dispatch:
 
 - **Secret scan** (required check) — full-history Gitleaks.
 - **Build, validate, and audit** (required check) — `scripts/preflight.sh`.
-- **Post-deploy** (pushes to `main` only) — waits for the live feeds to match
-  the build, pings WebSub and Micro.blog, sends outbound webmentions, and
-  commits `data/webmentions-sent.json`.
+  The image cache at `resources/hugo-cache/images` is restored across builds.
+  On eligible pushes the job saves the validated `public/` as a one-day artifact.
+- **Deploy and notify** runs after both checks pass on pushes to `main`.
+  It deploys that artifact, waits for live feeds to match, pings WebSub
+  and Micro.blog, sends webmentions and records attempts. Pushes that only
+  change README.md, LICENSE, docs or outbound mention state are skipped.
 
 Renaming either required job leaves PRs waiting forever on a check that never
 reports.
@@ -87,9 +93,8 @@ item that scrolls out before the next poll is never imported.
 
 ## Upgrading Hugo
 
-1. Bump `.hugo-version` once the matching `.deb` is on Hugo's GitHub releases
-   (CI downloads it; too early and CI 404s).
-2. Update Cloudflare's `HUGO_VERSION` build variable to match.
+Bump `.hugo-version` once the matching extended Linux amd64 Debian package
+is available on GitHub. CI verifies its checksum before installing it.
 
 `scripts/doctor.sh` flags a local Hugo that differs from the pin.
 

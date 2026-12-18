@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
 # Stage, commit, and push pending changes after running the local preflight gate.
 #
-# This is the last step of the write -> publish -> distribute pipeline: once
-# preflight passes, Cloudflare Workers Builds deploys and GitHub Actions pings WebSub/Micro.blog
-# automatically, so a clean push is the only manual action left.
+# GitHub Actions checks the push, deploys to Cloudflare and notifies feed services.
 #
 # Usage:
 #   scripts/ship.sh "Commit message"

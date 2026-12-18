@@ -40,9 +40,8 @@ never happens. Same for the blog-draft slug list.
 
 WHAT IT WRITES
 --------------
-data/writing-log.json, committed to this repo, because Cloudflare Workers Builds
-builds the site in a container that has never seen the vault. Hugo reads it
-from hugo.Data.
+data/writing-log.json, committed to this repo, because the GitHub Actions runner
+cannot access the local vault. Hugo reads it from hugo.Data.
 
 WHAT IT CANNOT SEE
 ------------------
