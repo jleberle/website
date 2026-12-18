@@ -57,7 +57,7 @@ jobs:
           (cd /tmp && sha256sum -c hugo.sha256)
           sudo dpkg -i "/tmp/$DEB"
       - name: Install ImageMagick (image metadata check)
-        run: sudo apt-get update && sudo apt-get install -y imagemagick
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick
       - name: Cache Hugo images
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
