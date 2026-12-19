@@ -98,3 +98,5 @@ versioned copy of the vault's; `scripts/sync-templates.sh` reconciles them.
 - Content (`content/`, images, and site text) is licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) — see [LICENSE](LICENSE).
 - Code (templates, scripts, CSS, JS, and site configuration) is licensed under the [MIT License](LICENSE-CODE), consistent with the vendored [PaperMod](https://github.com/adityatelange/hugo-PaperMod) base it was forked from — see [LICENSE-CODE](LICENSE-CODE).
 - Self-hosted font files under `static/fonts/` retain their own upstream licenses, not this repo's.
+
+See the [maintenance notes](MAINTENANCE.md) for publishing safeguards, generated pages, and the Micro.blog feed.

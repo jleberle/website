@@ -1,11 +1,4 @@
-# jaredeberle.org — session notes
-
-Operational knowledge for working on this repo: cross-repo contracts, the
-things that fail silently, and where to look for everything else.
-
-**This repo is heavily documented already.** README.md covers the publish
-cycle, and `docs/` covers the rest — do not restate either here. This file is
-for what those documents don't say, plus a router to the one that does.
+# Maintenance
 
 | Question | Read |
 |---|---|
