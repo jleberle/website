@@ -416,8 +416,9 @@ scripts/newsource.sh zotero "cramer colonialism" # search when the key is unknow
 
 The scholarly half of the library already lives in Zotero, and its records were
 curated when the work was read rather than reconstructed from a catalogue
-afterwards. The import reads the CSL-JSON export — `WEBSITE_BIBLIOGRAPHY`,
-default `~/Documents/Library/Library.json`, the same file `cite-refs.sh` uses —
+afterwards. The import reads the same CSL-JSON export as `cite-refs.sh`
+(`WEBSITE_BIBLIOGRAPHY`, then `ZOTERO_LIBRARY_JSON`, then
+`~/Documents/Library/Library.json`)
 and prefills title, author, publisher, year, ISBN, DOI, access URL, and type.
 It is offline and needs no network.
 

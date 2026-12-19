@@ -387,7 +387,7 @@ PY
 # whole reason the cite-key ledger was replaced by the sources taxonomy in
 # b8fce17. A book read on holiday still costs one file.
 zotero_library() {
-  printf '%s' "${WEBSITE_BIBLIOGRAPHY:-$HOME/Documents/Library/Library.json}"
+  printf '%s' "${WEBSITE_BIBLIOGRAPHY:-${ZOTERO_LIBRARY_JSON:-$HOME/Documents/Library/Library.json}}"
 }
 
 # Emits the same key<TAB>value stream as the network lookups. MODE is "key" for
